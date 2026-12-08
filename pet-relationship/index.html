@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测测你和宠物是什么关系</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#493127;background:#faf3eb;font:16px/1.65 system-ui,"PingFang SC",sans-serif}main{width:min(100% - 32px,680px);margin:clamp(28px,8vh,90px) auto}.brand{font-weight:750;margin:0 0 15px 8px}.sheet{background:#fffaf5;border:1px solid #e9d7c8;border-radius:30px;padding:clamp(22px,6vw,48px);box-shadow:0 18px 48px #77482b12}.hero{background:#f5dfd0;border-radius:22px;min-height:152px;display:grid;place-items:center;margin-bottom:26px}.paw{width:148px;height:115px;position:relative;transform:rotate(-12deg)}.paw i{position:absolute;background:#b86549;border-radius:50%;width:25px;height:34px;top:24px}.paw i:nth-child(1){left:18px;top:35px;transform:rotate(-22deg)}.paw i:nth-child(2){left:47px;top:14px}.paw i:nth-child(3){left:77px;top:14px}.paw i:nth-child(4){left:105px;top:35px;transform:rotate(22deg)}.paw b{position:absolute;background:#b86549;top:55px;left:42px;width:66px;height:50px;border-radius:55% 55% 42% 42%}.eyebrow{font-size:.9rem;color:#795444;margin:0}h1,h2{line-height:1.25;margin:12px 0 18px}h1{font-size:clamp(2rem,7vw,3.4rem);letter-spacing:-.04em}h2{font-size:clamp(1.45rem,5vw,2rem)}p{margin:0 0 20px}.muted{color:#765a4b}button{font:inherit;font-weight:650;cursor:pointer;border-radius:14px;padding:12px 18px;border:1px solid #e3c8b6;background:#fffaf5;color:#493127}button:hover,.option[aria-pressed=true]{background:#f7e1d3;border-color:#a35a40}button:focus-visible{outline:3px solid #9b4930;outline-offset:3px}.primary{background:#854631;border-color:#854631;color:white}.primary:hover{background:#713b29}.primary:disabled{cursor:default;opacity:.48}.options{display:grid;gap:10px}.option{text-align:left;display:flex;align-items:baseline;gap:12px}.option span{color:#884b35}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.actions .primary{flex:1}.progress{display:block;width:100%;height:7px;accent-color:#9c533b;margin:9px 0 24px}.result{background:#f8e4d7;border-radius:20px;padding:24px}.result p:last-child{margin-bottom:0}footer{text-align:center;color:#765a4b;margin:18px 0;font-size:.875rem}[hidden]{display:none!important}
+</style>
+<main>
+<div class="brand">🐾 我和 TA</div>
+<section id="home" class="sheet">
+<div class="hero" aria-hidden="true"><div class="paw"><i></i><i></i><i></i><i></i><b></b></div></div>
+<p class="eyebrow">8 道题 · 约 2 分钟</p>
+<h1>测测你和宠物<br>是什么关系</h1>
+<p>在你们家，谁先发出邀请，谁默默改了自己的计划？</p>
+<p class="muted">如果你养了不止一只，先选一只来答。选平时最常发生的那个答案就好。</p>
+<button class="primary" id="start">开始测试</button>
+</section>
+<section id="quiz" class="sheet" hidden>
+<p id="count" class="eyebrow"></p><progress class="progress" id="progress" max="8" aria-label="答题进度"></progress>
+<h2 id="question" tabindex="-1"></h2>
+<div id="choices" class="options" role="group" aria-labelledby="question"></div>
+<div class="actions"><button id="back">上一题</button><button id="next" class="primary">下一题</button></div>
+</section>
+<section id="done" class="sheet" hidden>
+<div class="result"><p class="eyebrow">🐾 我和 TA 的关系</p><h2 id="resultName" tabindex="-1"></h2><p id="resultCopy"></p><p id="detail"></p></div>
+<div class="actions"><button id="save" class="primary">保存结果卡</button><button id="restart">再测一次</button></div>
+</section>
+<footer>趣味测试 · 仅供娱乐</footer>
+</main>
+<script>
+const results = [
+ ['TA 是老板，你是员工','TA 有三种叫法，你听得出哪一种需要立刻起身。','#f5d9ca'],
+ ['你管作息，TA 管加餐','饭点由你定，饭后的加餐由 TA 亲自谈。','#f4e0bc'],
+ ['黏人搭子','家里明明有好几个房间，你俩总在同一间。','#f6d7d9'],
+ ['独立室友','同住很久了，彼此依然享有独处权和沙发使用权。','#e6e8d7'],
+ ['偏心家长','你有一套规矩，和一套专门给 TA 的例外。','#f5dfcd'],
+ ['安静陪伴搭子','有时你挪过去陪 TA，有时是 TA 先坐到你旁边。','#eae0ee']
+];
+const questions = [
+ ['你刚在沙发上坐下，TA 就跑来盯着你。接下来最可能发生什么？',
+  [0,'我又站起来了。先看看 TA 要什么再说。','你刚坐下，TA 看你一眼，你又站起来了。'],
+  [2,'我拍拍旁边的位置，TA 过来就一起窝着。'],
+  [3,'我们对视几秒，各自继续刚才的事。']],
+ ['离平时的饭点还有半小时，TA 已经在吃饭的地方等着了。',
+  [1,'我看一眼时间，正常到点再开饭。'],
+  [4,'我看 TA 等得认真，今天提前一点也行。'],
+  [5,'我过去陪 TA 待一会儿，等到点再喂。']],
+ ['你走到另一个房间，TA 也跟了过来。',
+  [0,'我停下来观察 TA 要去哪儿，最后经常变成 TA 带路、我跟着。'],
+  [4,'我顺手把 TA 爱躺的小垫子搬过来，省得 TA 找不到舒服的地方。'],
+  [3,'我继续手头的事。TA 想待就待，一会儿走了我也不特意找。']],
+ ['你今天心情不太好，到家以后只想坐一会儿。',
+  [2,'我会把 TA 叫过来。平时开心也好、烦也好，我都爱跟 TA 待一起。'],
+  [3,'我先自己缓一缓。TA 按 TA 的节奏待着，我们晚点再互动。'],
+  [5,'TA 偶尔会自己靠过来，我就给 TA 留个位置，安静坐会儿。']],
+ ['TA 忽然叼着玩具过来，或者用熟悉的动作催你陪玩。你手里的事还没做完。',
+  [0,'先陪 TA 两分钟。至于最后玩了多久，那得看 TA。'],
+  [1,'我把手里的事做完，到平时陪玩的时间再开始。'],
+  [5,'我会先看看 TA 今天是不是特别想有人陪，再决定要不要停一下。']],
+ ['周末你俩都在家，也没什么安排。最常见的画面是什么？',
+  [2,'我换个地方坐，TA 也换个地方待，最后还是挨在一起。'],
+  [1,'到了平常活动的时间就一起玩一会儿，结束后各自休息。'],
+  [4,'我会注意 TA 今天想躺哪儿、想玩什么，再顺手给 TA 安排上。']],
+ ['你准备睡了，TA 偏偏占着你最想坐或躺的位置。',
+  [0,'我挪个地方。反正 TA 看起来没有任何要让的意思。'],
+  [3,'我们通常本来就各有位置。今天谁先占到，另一个就换个地方。'],
+  [5,'我轻轻挪一点位置，刚好够我俩挨着待一会儿。']],
+ ['如果有人在你家住一晚，第二天最可能怎么形容你俩？',
+  [2,'你们俩干什么都顺便把对方带上。'],
+  [4,'你对 TA 也太偏心了吧，连 TA 爱躺哪边都记得。'],
+  [1,'你们家好像分工挺明确的，什么时候玩、什么时候吃都有数。']]
+];
+const byId = id => document.getElementById(id);
+let position = 0;
+let answers = [];
+let currentResult;
+function show(id) {
+  for (const page of ['home','quiz','done']) byId(page).hidden = page !== id;
+  window.scrollTo(0,0);
+}
+function drawQuestion(focus = true) {
+  const [prompt,...options] = questions[position];
+  byId('count').textContent = `第 ${position + 1} / ${questions.length} 题`;
+  byId('progress').value = position + 1;
+  byId('question').textContent = prompt;
+  byId('back').textContent = position ? '上一题' : '返回首页';
+  byId('next').textContent = position === questions.length - 1 ? '查看结果' : '下一题';
+  byId('next').disabled = !answers[position];
+  byId('choices').replaceChildren(...options.map((option,index) => {
+    const button = document.createElement('button');
+    const label = document.createElement('span');
+    label.textContent = 'ABC'[index];
+    label.setAttribute('aria-hidden','true');
+    button.className = 'option';
+    button.append(label,document.createTextNode(option[1]));
+    button.setAttribute('aria-pressed',String(answers[position] === option));
+    button.onclick = () => {
+      answers[position] = option;
+      for (const peer of byId('choices').children) peer.setAttribute('aria-pressed',String(peer === button));
+      byId('next').disabled = false;
+    };
+    return button;
+  }));
+  if (focus) byId('question').focus({preventScroll:true});
+}
+function finish() {
+  const counts = results.map((_,type) => answers.filter(option => option[0] === type).length);
+  const chosen = [...answers].reverse().find(option => counts[option[0]] === Math.max(...counts));
+  currentResult = results[chosen[0]];
+  byId('resultName').textContent = currentResult[0];
+  byId('resultCopy').textContent = currentResult[1];
+  byId('detail').textContent = chosen[2] || `你选过 ·「${chosen[1]}」`;
+  document.querySelector('.result').style.background = currentResult[2];
+  show('done');
+  byId('resultName').focus({preventScroll:true});
+}
+byId('start').onclick = () => { show('quiz'); drawQuestion(); };
+byId('back').onclick = () => {
+  if (position === 0) { show('home'); byId('start').focus(); return; }
+  position--;
+  drawQuestion();
+};
+byId('next').onclick = () => {
+  if (!answers[position]) return;
+  if (position === questions.length - 1) { finish(); return; }
+  position++;
+  drawQuestion();
+  window.scrollTo(0,0);
+};
+byId('restart').onclick = () => {
+  position = 0;
+  answers = [];
+  show('home');
+  byId('start').focus();
+};
+byId('save').onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 1100;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fffaf5';
+  ctx.fillRect(0,0,900,1100);
+  ctx.fillStyle = currentResult[2];
+  ctx.fillRect(48,48,804,1004);
+  ctx.fillStyle = '#493127';
+  function write(value,size,y,bold=false) {
+    ctx.font = `${bold ? 'bold ' : ''}${size}px system-ui, sans-serif`;
+    let line = '';
+    for (const char of value) {
+      if (ctx.measureText(line + char).width > 660) {
+        ctx.fillText(line,120,y);
+        y += size * 1.6;
+        line = '';
+      }
+      line += char;
+    }
+    ctx.fillText(line,120,y);
+    return y + size * 1.6;
+  }
+  write('我和 TA 的关系',32,180);
+  const afterTitle = write(currentResult[0],68,325,true);
+  const afterCopy = write(currentResult[1],38,afterTitle + 28);
+  write(byId('detail').textContent,32,afterCopy + 40);
+  write('宠物关系趣味测试',28,960);
+  const link = document.createElement('a');
+  link.download = 'pet-relationship.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+};
+</script>
+</html>
